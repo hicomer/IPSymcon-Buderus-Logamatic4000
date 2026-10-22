@@ -29,6 +29,7 @@
         { "type": "SelectVariable", "name": "LegiSourceVar", "caption": "Alternative Temperaturquelle (leer = Warmwasser-Ist des Regelgeräts)" }
       ]
     },
+    { "type": "NumberSpinner", "name": "HistoryLines", "caption": "Zeilen der Störungshistorie", "minimum": 5, "maximum": 100 },
     { "type": "CheckBox", "name": "ClockSyncDaily", "caption": "Uhr des Regelgeräts täglich um 03:00 Uhr stellen" },
     { "type": "CheckBox", "name": "Debug", "caption": "Debug-Ausgabe (Rohtelegramme im Debug-Fenster)" }
   ],

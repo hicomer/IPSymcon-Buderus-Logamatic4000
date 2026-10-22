@@ -39,6 +39,7 @@ class Logamatic4000 extends IPSModule
 
         $this->RegisterPropertyInteger('Address', 0);
         $this->RegisterPropertyInteger('PollMinutes', 5);
+        $this->RegisterPropertyInteger('HistoryLines', 20);
         // Voreinstellung fuer eine Logamatic 4211: HK0 (= HK5 im Protokoll), Warmwasser, Kessel, Solar
         $this->RegisterPropertyBoolean('HK1', false);
         $this->RegisterPropertyBoolean('HK2', false);
@@ -669,12 +670,13 @@ class Logamatic4000 extends IPSModule
             array_unshift($hist, $line);
             $this->LogMessage($line, KL_NOTIFY);
         }
-        $hist = array_slice($hist, 0, 40);
+        $hist = array_slice($hist, 0, max(5, $this->ReadPropertyInteger('HistoryLines')));
         $this->WriteAttributeString('Errors', json_encode($new));
         $this->WriteAttributeString('History', json_encode($hist));
         $this->SV('StoerungAktiv', count($new) > 0);
         $this->SV('StoerungenText', $new ? implode("\n", array_map(fn ($c) => $c . ' ' . LogamaticData::errorText($c), $new)) : 'Keine Störung');
         $this->SV('StoerungHistorie', implode("\n", $hist));
+        $this->SV('StoerungLetzte', $hist[0] ?? 'Keine Störung');
     }
 
     // ------------------------------------------------------------------ Job-Engine
@@ -1239,7 +1241,7 @@ class Logamatic4000 extends IPSModule
     private function CategoryOf(string $group, string $ident): ?array
     {
         if ($group === 'ALLG') {
-            if (in_array($ident, ['StoerungAktiv', 'StoerungenText', 'StoerungHistorie'], true)) {
+            if (in_array($ident, ['StoerungAktiv', 'StoerungenText', 'StoerungLetzte', 'StoerungHistorie'], true)) {
                 return ['stoerungen', 'Störungen', 90];
             }
             return $ident === 'Telegramprotokoll' ? ['diagnose', 'Diagnose', 99] : null;
@@ -1302,6 +1304,7 @@ class Logamatic4000 extends IPSModule
         $add('ALLG', 'Version', 'Regelgerät Version', $S);
         $add('ALLG', 'StoerungAktiv', 'Störung aktiv', $B, '~Alert');
         $add('ALLG', 'StoerungenText', 'Offene Störungen', $S);
+        $add('ALLG', 'StoerungLetzte', 'Letzte Störungsmeldung', $S);
         $add('ALLG', 'StoerungHistorie', 'Störungshistorie', $S);
         $add('ALLG', 'Telegramprotokoll', 'Telegrammprotokoll (nur bei Debug)', $S);
 
