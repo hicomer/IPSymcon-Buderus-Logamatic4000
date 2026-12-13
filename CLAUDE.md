@@ -44,6 +44,7 @@ Logamatic4000/module.php   Symcon-Modul (Typ Device, Prefix BLM, Parent: Client 
 libs/L3964.php             3964R-Zustandsautomat (STX/DLE, BCC, Wiederholungen, Initialisierungskonflikt)
 libs/LogamaticData.php     Dekodierung Monitordaten, Fehlertabelle, Schaltuhr-Parser/-Encoder
 tests/protocol_test.php    PHP-CLI-Tests ohne Symcon (php tests/protocol_test.php)
+tests/module_test.php      Tests für module.php mit nachgebildetem Symcon-Kernel (php tests/module_test.php)
 ```
 
 * **Job-Engine** (`Engine`, `Enqueue`, Puffer `ST` unter Semaphore): Befehlsfolgen laufen nacheinander.
@@ -90,6 +91,9 @@ tests/protocol_test.php    PHP-CLI-Tests ohne Symcon (php tests/protocol_test.ph
 * Unbekannter Typ 0x1E, 0x20 (Strategie), 0x23 und 0x0B/0x0D tauchen im Dump auf (nicht verwendet).
 ## Offener Stand / Nächste Schritte
 
+* **Schreiben von `WW_Desinfektion` am Gerät noch zu bestätigen.** Bis Dezember 2026 verwarf `WriteParam()` den
+  Bool-Wert des Schalters (`is_numeric(true)` ist false); jetzt wird in 1/0 gewandelt.
+* Desinfektionstag 7 ("täglich") erst ab Regelgeräteversion 7.03; die Anlage hat 4.17, das Modul lehnt ihn ab.
 * **Nicht an Hardware getestet.** Erster Test: Debug-Option an, Rohtelegramme prüfen (Offsets, Einheiten).
 * Zurücklesen nicht-dokumentierter Parametertypen (`ReadParams`) ist experimentell.
 * Brennerlaufzeiten sind Minuten (bestätigt gegen die alte Kopplung); Solar-Betriebsstunden-Einheit weiter unklar.

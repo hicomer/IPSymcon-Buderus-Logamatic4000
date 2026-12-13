@@ -405,14 +405,34 @@ class Logamatic4000 extends IPSModule
      */
     private function WriteParam(string $ident, $value, string $why): bool
     {
+        if (is_bool($value)) { // Schalter (~Switch) liefern true/false
+            $value = (int) $value;
+        }
         $spec = $this->ParamTable()[$ident] ?? null;
-        if ($spec === null || !is_numeric($value)) {
+        if ($spec === null) {
+            $this->LogMessage('Nicht geschrieben, unbekannter Parameter: ' . $ident, KL_WARNING);
+            return false;
+        }
+        if (!is_numeric($value)) {
+            $this->LogMessage(sprintf('%s: nicht geschrieben, Wert %s ist keine Zahl', $ident, json_encode($value)), KL_WARNING);
             return false;
         }
         $v = (float) $value;
         if ($v < $spec['min'] || $v > $spec['max']) {
             $this->LogMessage(sprintf('%s: Wert %s ausserhalb %s..%s', $ident, $value, $spec['min'], $spec['max']), KL_WARNING);
             return false;
+        }
+        if ($ident === 'WW_DesinfTag' && (int) $v === 7) { // "taeglich" kennt das Regelgeraet erst ab 7.03
+            $version = $this->ControllerVersion();
+            if ($version !== null && $version < 703) {
+                $msg = sprintf('Desinfektionstag "täglich" erst ab Regelgeräteversion 7.03, vorhanden ist %d.%02d', intdiv($version, 100), $version % 100);
+                $this->LogMessage($msg, KL_WARNING);
+                $this->SV('Status', 'Nicht geschrieben: ' . $msg);
+                return false;
+            }
+            if ($version === null) {
+                $this->LogMessage('Desinfektionstag "täglich": Regelgeräteversion noch unbekannt, erst ab 7.03 wirksam', KL_WARNING);
+            }
         }
         $raw = (int) round($v * $spec['mul']);
         $cur = $this->GV($ident);
@@ -444,6 +464,14 @@ class Logamatic4000 extends IPSModule
         }
         $this->LogMessage(sprintf('Schreibe %s = %s (%s)', $ident, $value, $why), KL_NOTIFY);
         return true;
+    }
+
+    /** Regelgeraeteversion aus den Konfigurationsdaten als Vorkomma*100 + Nachkomma, null = noch nicht gelesen. */
+    private function ControllerVersion(): ?int
+    {
+        $raw = json_decode($this->ReadAttributeString('Raw'), true) ?: [];
+        $k = $raw[LogamaticData::MT_KONFIG] ?? [];
+        return isset($k[2], $k[3]) ? (int) $k[2] * 100 + (int) $k[3] : null;
     }
 
     // ------------------------------------------------------------------ Empfang

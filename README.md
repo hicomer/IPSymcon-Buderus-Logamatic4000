@@ -108,6 +108,11 @@ Warmwasser-Solltemperatur. Offsets: `0xA7` Byte-Index, `0xAB` in 6er-Schritten, 
 
 Noch nicht jeweils einzeln am Gerät geprüft:
 
+* **Thermische Desinfektion ein/aus** (`WW_Desinfektion`): Das Schalten aus der Oberfläche war bisher ohne Wirkung
+  (Bool-Wert wurde verworfen). Der Fehler ist behoben und im Test abgedeckt, das Schreiben ist **am Gerät noch zu
+  bestätigen** (Telegramm `B0 00 0C 00 65 01 65 65 65 65` für ein, `… 65 00 …` für aus).
+* **Desinfektionstag "täglich"** gibt es erst ab Regelgeräteversion 7.03. Bei älterer Version (z. B. 4.17) lehnt das
+  Modul die Auswahl ab und meldet das in Log und *Status*.
 * **Schreiben** aller übrigen Parameter (Heizkreis, Kessel, Solar, Zirkulation, Schaltuhr, Party/Pause/Ferien).
   Erst an unkritischen Werten testen und danach zurückstellen.
 * **Zirkulationsläufe pro Stunde** (Byte 5 bei Offset 0x0E, im Dump Wert 4) und **tägliche Aufheizung**
@@ -132,4 +137,5 @@ Diagnose: Option *Debug* zeigt die Telegramme im Debug-Fenster und in der Variab
 
 ```
 php tests/protocol_test.php
+php tests/module_test.php
 ```
